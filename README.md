@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 
 <html lang="ja">
@@ -18,11 +16,7 @@
 
 *{box-sizing:border-box}
 
-body{margin:0;background:#faf8f4;color:#514b45;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
-
-header{padding:25px 20px 17px;background:#f2eae1}
-
-header small{color:#a18e7d;letter-spacing:2px}
+body{margin:0;background:#faf8f4;
 
 h1{font-family:Georgia,serif;font-size:30px;margin:5px 0}
 
@@ -657,3 +651,5 @@ render();
 </body>
 
 </html>
+
+
