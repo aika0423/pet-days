@@ -1,0 +1,527 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#f8f5f0">
+
+<title>Pet Days</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#faf8f4;color:#514b45;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+
+header{padding:28px 20px 18px;background:#f2eae1}
+
+header small{color:#a18e7d;letter-spacing:2px}
+
+h1{font-family:Georgia,serif;font-size:30px;margin:5px 0}
+
+header p{margin:5px 0;color:#887b70;font-size:13px}
+
+nav{display:flex;background:#fff;border-bottom:1px solid #eee6dd;position:sticky;top:0;z-index:5}
+
+nav button{flex:1;border:0;background:white;padding:15px 2px;color:#988c80;font-size:13px}
+
+nav button.active{color:#9e8069;border-bottom:3px solid #c9aa91;font-weight:bold}
+
+main{padding:18px 16px 90px;max-width:600px;margin:auto}
+
+h2{font-size:19px;margin:8px 0 16px}
+
+.card{background:white;border:1px solid #eee7df;border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px #66513b08}
+
+button{cursor:pointer;font:inherit}
+
+.primary{background:#b89b83;color:white;border:0;border-radius:12px;padding:12px 17px}
+
+.secondary{background:#f5efe9;color:#806b58;border:0;border-radius:10px;padding:10px 14px}
+
+.danger{background:#f9eeee;color:#b66e6e;border:0;border-radius:9px;padding:7px 10px;font-size:12px}
+
+input,select,textarea{width:100%;padding:12px;border:1px solid #e8ded4;border-radius:10px;background:#fff;color:#514b45;font:inherit;margin:6px 0 13px}
+
+label{font-size:13px;color:#827569}
+
+.pet{display:flex;align-items:center;gap:13px}
+
+.pet img,.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#f1e8df;display:grid;place-items:center;font-size:28px}
+
+.pet-info{flex:1}
+
+.pet-info strong{font-size:16px}
+
+.muted{color:#a3988d;font-size:12px}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.month{font-size:19px;font-weight:bold}
+
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+
+.dayname{font-size:11px;color:#a99b8e;padding:9px 0}
+
+.day{min-height:48px;border:0;background:white;border-radius:9px;color:#514b45;padding:5px 0;font-size:13px}
+
+.day.today{background:#f3e8dc}
+
+.day.selected{background:#b89b83;color:white}
+
+.dot{width:5px;height:5px;border-radius:50%;background:#c69d7c;margin:3px auto 0}
+
+.event{border-left:3px solid #c9aa91;padding:10px 12px;background:#fcfaf7;border-radius:5px;margin:9px 0}
+
+.event strong{font-size:14px}
+
+.event p{font-size:12px;color:#938579;margin:5px 0}
+
+.empty{text-align:center;color:#aa9d91;padding:24px 8px;font-size:13px}
+
+.section{display:none}
+
+.section.active{display:block}
+
+.form-actions{display:flex;gap:8px}
+
+.form-actions button{flex:1}
+
+#photoPreview{width:85px;height:85px;border-radius:50%;object-fit:cover;display:none;margin:5px 0 12px}
+
+footer{text-align:center;color:#b5a89b;font-size:11px;padding:20px}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<small>MY LITTLE FAMILY</small>
+
+<h1>Pet Days 🐾</h1>
+
+<p>大切な家族との毎日を、ひとつずつ。</p>
+
+</header>
+
+<nav>
+
+<button class="active" onclick="showTab('home',this)">🏠 ホーム</button>
+
+<button onclick="showTab('calendar',this)">🗓️ カレンダー</button>
+
+<button onclick="showTab('pets',this)">🐾 ペット</button>
+
+</nav>
+
+<main>
+
+<section id="home" class="section active">
+
+<h2>今日の予定 ☁️</h2>
+
+<div class="card">
+
+<div class="muted" id="todayLabel"></div>
+
+<div id="todayEvents"></div>
+
+</div>
+
+<div class="row">
+
+<h2>うちの子たち</h2>
+
+<button class="secondary" onclick="showTab('pets',document.querySelectorAll('nav button')[2])">一覧を見る</button>
+
+</div>
+
+<div id="homePets"></div>
+
+</section>
+
+<section id="calendar" class="section">
+
+<div class="row">
+
+<button class="secondary" onclick="changeMonth(-1)">‹</button>
+
+<div class="month" id="monthLabel"></div>
+
+<button class="secondary" onclick="changeMonth(1)">›</button>
+
+</div>
+
+<div class="card" style="margin-top:15px">
+
+<div class="days" id="calendarGrid"></div>
+
+</div>
+
+<div class="row">
+
+<h2 id="selectedLabel"></h2>
+
+<button class="primary" onclick="openEvent()">＋ 予定追加</button>
+
+</div>
+
+<div id="selectedEvents"></div>
+
+</section>
+
+<section id="pets" class="section">
+
+<div class="row">
+
+<h2>うちの子プロフィール</h2>
+
+<button class="primary" onclick="openPet()">＋ 追加</button>
+
+</div>
+
+<div id="petList"></div>
+
+</section>
+
+<section id="petForm" class="section">
+
+<h2>🐾 新しい家族を登録</h2>
+
+<div class="card">
+
+<label>写真を選ぶ</label>
+
+<input type="file" id="photo" accept="image/*" onchange="previewPhoto(event)">
+
+<img id="photoPreview">
+
+<label>名前 *</label>
+
+<input id="petName" placeholder="例：モカ">
+
+<label>種類</label>
+
+<select id="petType">
+
+<option>犬</option><option>猫</option><option>うさぎ</option><option>鳥</option><option>ハムスター</option><option>チンチラ</option><option>亀</option><option>その他</option>
+
+</select>
+
+<label>誕生日</label>
+
+<input type="date" id="petBirthday">
+
+<label>性別</label>
+
+<select id="petGender"><option>未設定</option><option>男の子</option><option>女の子</option></select>
+
+<div class="form-actions">
+
+<button class="secondary" onclick="showTab('pets',document.querySelectorAll('nav button')[2])">戻る</button>
+
+<button class="primary" onclick="savePet()">保存する</button>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="eventForm" class="section">
+
+<h2>🗓️ 予定を追加</h2>
+
+<div class="card">
+
+<label>予定の名前 *</label>
+
+<input id="eventTitle" placeholder="例：病院・ワクチン・トリミング">
+
+<label>ペット</label>
+
+<select id="eventPet"></select>
+
+<label>日付</label>
+
+<input type="date" id="eventDate">
+
+<label>時間</label>
+
+<input type="time" id="eventTime">
+
+<label>カテゴリー</label>
+
+<select id="eventCategory">
+
+<option>病院</option><option>お薬</option><option>トリミング</option><option>ごはん</option><option>お手入れ</option><option>その他</option>
+
+</select>
+
+<label>メモ</label>
+
+<textarea id="eventMemo" rows="3" placeholder="内容など"></textarea>
+
+<div class="form-actions">
+
+<button class="secondary" onclick="showTab('calendar',document.querySelectorAll('nav button')[1])">戻る</button>
+
+<button class="primary" onclick="saveEvent()">予定を保存</button>
+
+</div>
+
+</div>
+
+</section>
+
+<footer>Pet Days · with love 🐾</footer>
+
+</main>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+let pets=JSON.parse(localStorage.getItem('pd_pets')||'[]');
+
+let events=JSON.parse(localStorage.getItem('pd_events')||'[]');
+
+let current=new Date();
+
+let selected=new Date();
+
+let photoData='';
+
+const todayKey= d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+function persist(){
+
+try{
+
+localStorage.setItem('pd_pets',JSON.stringify(pets));
+
+localStorage.setItem('pd_events',JSON.stringify(events));
+
+}catch(e){alert('保存容量がいっぱいです。写真を小さくして再度お試しください。')}
+
+}
+
+function showTab(id,btn){
+
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+
+$(id).classList.add('active');
+
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+
+if(btn)btn.classList.add('active');
+
+render();
+
+}
+
+function previewPhoto(e){
+
+const file=e.target.files[0];if(!file)return;
+
+const reader=new FileReader();
+
+reader.onload=ev=>{
+
+const img=new Image();
+
+img.onload=()=>{
+
+const canvas=document.createElement('canvas');
+
+const scale=Math.min(1,500/Math.max(img.width,img.height));
+
+canvas.width=img.width*scale;canvas.height=img.height*scale;
+
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+
+photoData=canvas.toDataURL('image/jpeg',0.7);
+
+$('photoPreview').src=photoData;$('photoPreview').style.display='block';
+
+};
+
+img.src=ev.target.result;
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+function openPet(){
+
+photoData='';$('petName').value='';$('petBirthday').value='';
+
+$('petGender').value='未設定';$('petType').value='犬';
+
+$('photoPreview').style.display='none';$('photo').value='';
+
+showTab('petForm');
+
+}
+
+function savePet(){
+
+const name=$('petName').value.trim();
+
+if(!name){alert('名前を入力してね');return}
+
+pets.push({id:Date.now(),name,type:$('petType').value,birthday:$('petBirthday').value,gender:$('petGender').value,photo:photoData});
+
+persist();showTab('pets',document.querySelectorAll('nav button')[2]);
+
+}
+
+function deletePet(id){
+
+if(!confirm('このペットを削除する？'))return;
+
+pets=pets.filter(p=>p.id!==id);
+
+events=events.filter(e=>e.petId!=id);
+
+persist();render();
+
+}
+
+function petImage(p){
+
+return p.photo?`<img src="${p.photo}" alt="">`:`<div class="avatar">${p.type==='犬'?'🐶':p.type==='猫'?'🐱':p.type==='うさぎ'?'🐰':p.type==='亀'?'🐢':'🐾'}</div>`;
+
+}
+
+function petCard(p){
+
+return `<div class="card"><div class="pet">${petImage(p)}<div class="pet-info"><strong>${esc(p.name)}</strong><div class="muted">${esc(p.type)} · ${esc(p.gender||'')}</div>${p.birthday?`<div class="muted">誕生日：${p.birthday}</div>`:''}</div><button class="danger" onclick="deletePet(${p.id})">削除</button></div></div>`;
+
+}
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function openEvent(){
+
+$('eventTitle').value='';$('eventMemo').value='';
+
+$('eventDate').value=todayKey(selected);
+
+$('eventTime').value='';
+
+$('eventPet').innerHTML='<option value="">ペットを選択</option>'+pets.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+
+showTab('eventForm');
+
+}
+
+function saveEvent(){
+
+const title=$('eventTitle').value.trim();
+
+if(!title){alert('予定の名前を入力してね');return}
+
+events.push({id:Date.now(),title,petId:$('eventPet').value,date:$('eventDate').value,time:$('eventTime').value,category:$('eventCategory').value,memo:$('eventMemo').value});
+
+persist();selected=new Date($('eventDate').value+'T12:00:00');
+
+showTab('calendar',document.querySelectorAll('nav button')[1]);
+
+}
+
+function deleteEvent(id){
+
+if(!confirm('この予定を削除する？'))return;
+
+events=events.filter(e=>e.id!==id);persist();render();
+
+}
+
+function changeMonth(n){current.setMonth(current.getMonth()+n);renderCalendar()}
+
+function renderCalendar(){
+
+const y=current.getFullYear(),m=current.getMonth();
+
+$('monthLabel').textContent=`${y}年 ${m+1}月`;
+
+$('calendarGrid').innerHTML=['日','月','火','水','木','金','土'].map(x=>`<div class="dayname">${x}</div>`).join('');
+
+const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
+
+for(let i=0;i<first;i++)$('calendarGrid').innerHTML+='<div></div>';
+
+for(let d=1;d<=last;d++){
+
+const date=new Date(y,m,d),key=todayKey(date);
+
+const has=events.some(e=>e.date===key);
+
+const cls=[key===todayKey(new Date())?'today':'',key===todayKey(selected)?'selected':''].join(' ');
+
+$('calendarGrid').innerHTML+=`<button class="day ${cls}" onclick="selectDay('${key}')">${d}${has?'<div class="dot"></div>':''}</button>`;
+
+}
+
+renderSelected();
+
+}
+
+function selectDay(key){selected=new Date(key+'T12:00:00');renderCalendar()}
+
+function renderSelected(){
+
+const key=todayKey(selected);
+
+$('selectedLabel').textContent=`${selected.getMonth()+1}月${selected.getDate()}日の予定`;
+
+const list=events.filter(e=>e.date===key).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+
+$('selectedEvents').innerHTML=list.length?list.map(eventCard).join():'<div class="card empty">この日の予定はまだないよ ☁️</div>';
+
+}
+
+function eventCard(e){
+
+const p=pets.find(p=>p.id==e.petId);
+
+return `<div class="event"><div class="row"><strong>${esc(e.title)}</strong><button class="danger" onclick="deleteEvent(${e.id})">削除</button></div><p>${esc(e.time||'時間未設定')} · ${esc(e.category)} · ${esc(p?p.name:'ペット未指定')}</p>${e.memo?`<p>${esc(e.memo)}</p>`:''}</div>`;
+
+}
+
+function render(){
+
+$('todayLabel').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+
+const key=todayKey(new Date()),list=events.filter(e=>e.date===key);
+
+$('todayEvents').innerHTML=list.length?list.map(eventCard).join():'<div class="empty">今日はまだ予定がないよ 🌷</div>';
+
+$('homePets').innerHTML=pets.length?pets.slice(0,4).map(petCard).join():'<div class="card empty">まだペットが登録されていないよ 🐾<br>「ペット」から登録してね</div>';
+
+$('petList').innerHTML=pets.length?pets.map(petCard).join():'<div class="card empty">最初の家族を登録してみよう！</div>';
+
+renderCalendar();
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
